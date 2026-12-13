@@ -1,0 +1,14 @@
+CH32X035 SDK 分层许可说明
+
+src/ 全部为 WCH 原厂文件及其修改版，取自 CH32X035EVT.ZIP。
+保留原文件中的版权、作者信息和使用限制。WCH 文件头声明如下。
+
+Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
+Attention: This software (modified or not) and binary are used for
+microcontroller manufactured by Nanjing Qinheng Microelectronics.
+
+原厂软件（含修改版）及其二进制仅用于南京沁恒微电子制造的微控制器。
+
+src/ 以外的本仓构建配置、链接脚本、示例和文档采用根目录 LICENSE
+中的 MIT 许可。该许可不覆盖 WCH 代码，也不解除包含这些代码的固件
+的硬件使用限制。来源和逐文件修改见 PATCHES.md。

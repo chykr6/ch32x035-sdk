@@ -9,6 +9,7 @@
 * Attention: This software (modified or not) and binary are used for 
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
+/* Modified by ch32x035-sdk: default to 48 MHz only when no HSI frequency is selected. */
 #include "ch32x035.h"
 
 /* 
@@ -20,7 +21,11 @@
 //#define SYSCLK_FREQ_12MHz_HSI  12000000
 //#define SYSCLK_FREQ_16MHz_HSI  16000000
 //#define SYSCLK_FREQ_24MHz_HSI  24000000
+#if !defined(SYSCLK_FREQ_8MHz_HSI) && !defined(SYSCLK_FREQ_12MHz_HSI) && \
+    !defined(SYSCLK_FREQ_16MHz_HSI) && !defined(SYSCLK_FREQ_24MHz_HSI) && \
+    !defined(SYSCLK_FREQ_48MHz_HSI)
 #define SYSCLK_FREQ_48MHz_HSI  HSI_VALUE
+#endif
 
 /* Clock Definitions */
 #ifdef SYSCLK_FREQ_8MHz_HSI

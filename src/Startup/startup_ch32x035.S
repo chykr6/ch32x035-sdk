@@ -9,6 +9,7 @@
 ;* Attention: This software (modified or not) and binary are used for 
 ;* microcontroller manufactured by Nanjing Qinheng Microelectronics.
 ;*******************************************************************************/
+/* Modified by ch32x035-sdk: allow startup to retain Machine Mode for IAP and CSR access. */
 
 	.section	.init,"ax",@progbits
 	.global	_start
@@ -212,7 +213,11 @@ handle_reset:
 	li t0, 0x3
 	csrw 0x804, t0
 /* Enable global interrupt and configure privileged mode */
-   	li t0, 0x88           
+#if defined(CH32X035_KEEP_MACHINE_MODE) && CH32X035_KEEP_MACHINE_MODE
+    li t0, 0x1888
+#else
+    li t0, 0x88
+#endif
    	csrw mstatus, t0
 /* Configure the interrupt vector table recognition mode and entry address mode */
  	la t0, _vector_base

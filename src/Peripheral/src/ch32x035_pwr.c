@@ -9,6 +9,7 @@
 * Attention: This software (modified or not) and binary are used for
 * microcontroller manufactured by Nanjing Qinheng Microelectronics.
 *******************************************************************************/
+/* Modified by ch32x035-sdk: use a private PVD settling delay without Debug or SysTick. */
 #include "ch32x035_pwr.h"
 #include "ch32x035_rcc.h"
 
@@ -127,6 +128,17 @@ FlagStatus PWR_GetFlagStatus(uint32_t PWR_FLAG)
     return bitstatus;
 }
 
+/* Round up to 10 us of core cycles. Loop overhead adds settling time. */
+static void pwr_pvd_settle_delay(void)
+{
+    uint32_t cycles = (SystemCoreClock + 99999u) / 100000u;
+    while (cycles != 0u)
+    {
+        __asm__ volatile("nop" ::: "memory");
+        --cycles;
+    }
+}
+
 /*********************************************************************
  * @fn      PWR_VDD_SupplyVoltage
  *
@@ -142,10 +154,9 @@ PWR_VDD PWR_VDD_SupplyVoltage(void)
 {
 
     PWR_VDD VDD_Voltage = PWR_VDD_3V3;
-    Delay_Init();
     RCC_APB1PeriphClockCmd( RCC_APB1Periph_PWR, ENABLE);
     PWR_PVDLevelConfig(PWR_PVDLevel_3);
-    Delay_Us(10);
+    pwr_pvd_settle_delay();
     if( PWR_GetFlagStatus(PWR_FLAG_PVDO) == (uint32_t)RESET)
     {
         VDD_Voltage = PWR_VDD_5V;

@@ -1,0 +1,7 @@
+build/
+CMakeUserPresets.json
+*.elf
+*.bin
+*.hex
+*.map
+*.su
