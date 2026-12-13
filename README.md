@@ -44,6 +44,12 @@ cmake --build build
 
 默认使用启动汇编中的弱中断入口。可额外链接 `ch32x035::handlers` 启用原厂 NMI 死循环和 HardFault 复位处理。应用已有这两个处理函数时省略该目标。
 
+## 堆边界
+
+两个内置布局都自动链接 `ch32x035::syscalls`。当 newlib-nano 间接调用 `_sbrk` 时，[runtime/syscalls.c](runtime/syscalls.c) 将堆顶限制在 `_end`（BSS 末尾）与 `_heap_end`（预留栈起点）之间，允许恰好到达两端。越界时返回 `(void *)-1`，设置 `errno = ENOMEM`，堆顶保持不变。未使用的 `_sbrk` 会被 `--gc-sections` 裁剪。
+
+单独链接 `ch32x035::sdk` 不会启用本仓的堆边界检查。使用自定义链接脚本时，可单独链接 `ch32x035::syscalls` 或直接编译 `runtime/syscalls.c`，并在脚本中定义上述两个符号。每个固件只保留一份 `_sbrk` 实现。
+
 ## 启动模式和时钟
 
 `CH32X035_KEEP_MACHINE_MODE` 默认关闭，沿用原厂 `mstatus=0x88`。需要在进入应用后保留机器模式以进行 IAP 或 CSR 访问时，启用该选项。启动代码会写入 `0x1888`。可在独立构建目录验证。
@@ -63,4 +69,4 @@ target_compile_definitions(ch32x035_sdk PRIVATE SYSCLK_FREQ_24MHz_HSI=24000000)
 
 ## 来源和许可
 
-[PATCHES.md](PATCHES.md) 列出 `upstream/evt-20261105` 基线、压缩包校验值和五处补丁。`src/` 中的 WCH 原厂代码、修改版及其二进制仅限用于 WCH 制造的 MCU。其余本仓配置、脚本、示例和文档采用 [MIT](LICENSE) 许可，详见 [NOTICE](NOTICE)。
+[PATCHES.md](PATCHES.md) 列出 `upstream/evt-20261105` 基线、压缩包校验值和五处补丁。`src/` 中的 WCH 原厂代码、修改版及其二进制仅限用于 WCH 制造的 MCU。`runtime/syscalls.c` 及本仓配置、脚本、示例和文档采用 [MIT](LICENSE) 许可，详见 [NOTICE](NOTICE)。

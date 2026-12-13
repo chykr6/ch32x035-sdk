@@ -41,8 +41,9 @@ git show upstream/evt-20261105:src/Ld/Link.ld
 | --- | --- |
 | `ld/ch32x035_20k.ld` | 20 KiB 主 RAM，拒绝 PIOC 输入段。支持 RAM 函数、NOLOAD 栈及 Flash 和栈边界检查。 |
 | `ld/ch32x035_16k_pioc.ld` | 16 KiB 主 RAM，另保留 4 KiB NOLOAD PIOC 区。检查地址、容量、栈和 Flash 边界，支持 RAM 函数。 |
+| `runtime/syscalls.c` | 本仓新增的 [MIT](LICENSE) 许可代码。为 newlib-nano 实现 `_sbrk`，按链接脚本的 `_end` 和 `_heap_end` 检查堆顶上下界。 |
 | `cmake/ch32x035-toolchain.cmake` | 从配置变量、环境变量或 PATH 发现两种前缀的 WCH GCC 及配套工具。 |
-| `CMakeLists.txt` | 暴露 SDK、异常处理、布局目标并传递机器模式开关。仅在顶层构建时编译例程。 |
+| `CMakeLists.txt` | 暴露 SDK、异常处理、系统调用和布局目标，两个内置布局自动链接 `ch32x035::syscalls`。传递机器模式开关，仅在顶层构建时编译例程。 |
 | `CMakePresets.json` | 提供 Ninja 交叉编译预设 `smoke`。 |
 | `examples/minimal/main.c` | 验证启动、VDD 检测、GPIO 和 RAM 段链接。分区版额外开启 IO2W 时钟。 |
 | `.gitignore` | 排除本机配置和构建产物。 |
